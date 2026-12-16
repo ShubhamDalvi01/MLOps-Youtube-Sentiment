@@ -42,5 +42,4 @@ This project uses a modern MLOps stack to manage the entire workflow:
 
 • Core ML & Data: Python, Scikit-learn, Pandas, NLTK
 
-### Acknowledgments
-Course Provider: freeCodeCamp.org
+
