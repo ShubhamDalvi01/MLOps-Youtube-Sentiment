@@ -1,0 +1,107 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data/data_ingestion.py
+    deps:
+    - path: src/data/data_ingestion.py
+      hash: md5
+      md5: caaf549d488798bd2084e75336efb97f
+      size: 4219
+    params:
+      params.yaml:
+        data_ingestion.test_size: 0.2
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: b855e2bab4e21078d44844fee5be9da3.dir
+      size: 6882906
+      nfiles: 2
+  data_preprocessing:
+    cmd: python src/data/data_preprocessing.py
+    deps:
+    - path: data/raw/test.csv
+      hash: md5
+      md5: 295b88d81555e67a857db0337244e118
+      size: 1341252
+    - path: data/raw/train.csv
+      hash: md5
+      md5: 70faef66e6135c49f7f02db4a55e9fdd
+      size: 5541654
+    - path: src/data/data_preprocessing.py
+      hash: md5
+      md5: ab18ed3e7fcc4439363ad6b7865e46d4
+      size: 3714
+    outs:
+    - path: data/interim
+      hash: md5
+      md5: a2bbccdc23dd271231099f8d5c99ff87.dir
+      size: 5098055
+      nfiles: 2
+  model_building:
+    cmd: python src/model/model_building.py
+    deps:
+    - path: data/interim/train_processed.csv
+      hash: md5
+      md5: 86284f4698366b0f2ee05c211c0e9453
+      size: 4104889
+    - path: src/model/model_building.py
+      hash: md5
+      md5: 04ae021cb5a4d984f8505c0bbe06d44a
+      size: 5574
+    params:
+      params.yaml:
+        model_building.learning_rate: 0.06
+        model_building.max_depth: 15
+        model_building.max_features: 1000
+        model_building.n_estimators: 834
+        model_building.ngram_range:
+        - 1
+        - 2
+    outs:
+    - path: bow_vectorizer.pkl
+      hash: md5
+      md5: 85e8c591e4e2946cc48c02a7d4eb0fe7
+      size: 28394
+    - path: lgbm_model.pkl
+      hash: md5
+      md5: 7e23d89111c4e671794e857d2cd215f3
+      size: 8798144
+  model_evaluation:
+    cmd: python src/model/model_evaluation.py
+    deps:
+    - path: bow_vectorizer.pkl
+      hash: md5
+      md5: 85e8c591e4e2946cc48c02a7d4eb0fe7
+      size: 28394
+    - path: data/interim/test_processed.csv
+      hash: md5
+      md5: 5b260b8114240fb9c541c0d07b150b14
+      size: 993166
+    - path: data/interim/train_processed.csv
+      hash: md5
+      md5: 86284f4698366b0f2ee05c211c0e9453
+      size: 4104889
+    - path: lgbm_model.pkl
+      hash: md5
+      md5: 7e23d89111c4e671794e857d2cd215f3
+      size: 8798144
+    - path: src/model/model_evaluation.py
+      hash: md5
+      md5: 53fd8c5b3157a67e8b1d1e4ab2a6f24e
+      size: 7218
+    outs:
+    - path: experiment_info.json
+      hash: md5
+      md5: 3d24fdf86adf6e3330222f237e2dbc3c
+      size: 186
+  model_registration:
+    cmd: python src/model/register_model.py
+    deps:
+    - path: experiment_info.json
+      hash: md5
+      md5: 3d24fdf86adf6e3330222f237e2dbc3c
+      size: 186
+    - path: src/model/register_model.py
+      hash: md5
+      md5: 99177d70058c6bc9878e19dc3879651d
+      size: 1281
